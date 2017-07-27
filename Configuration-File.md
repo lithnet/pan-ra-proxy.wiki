@@ -23,9 +23,13 @@ In order to complete the configuration, you will need the following information
 
   <ra-proxy-config debug-enabled="true" username-filter="">
     <pan-api-endpoints disable-certificate-validation="true" batch-size="200" batch-wait="50">
-       <!-- Note: remove any trailing equals sign from the API key. As of July 2017, this causes a 502 error from the API endpoint -->
       <pan-api-endpoint url="https://test-fw/api/" api-key="LUFRPT1Oa1lhZVlvT2JTckhTY2pRcVpiOStnRkF3OEk9WlR5NENPNEE3MGVFcVRtQ1JLTldSWGtkdC9EcVhRc3VDTW41b0R3eGlHVT0" />
     </pan-api-endpoints>
+
+    <username-rewrites>
+      <username-rewrite match="^([^\.\@\\]+)$" replace="domain\$1"/>
+      <username-rewrite match="^(.+)@domain.local$" replace="domain\$1"/>
+    </username-rewrites>
 
     <radius-servers>
       <radius-server host="127.0.0.1" secret="test"/>
@@ -61,21 +65,40 @@ A pan-api-endpoint element should be created for each firewall in a redundant co
 |Setting|Description|
 |---|---|
 |url|The URL endpoint|
-|api-key|The API key issued from the firewall. Note, as of July 2017, the firewall will throw a 502 error if the api key includes an equals sign (=) at the end of the key. Remove the equals sign, and the problem will be resolved.|
+|api-key|The API key issued from the firewall|
 
 The API key can be obtained using the following command. See the PA firewall documentation for more information 
 ```
 https://firewall/api/?type=keygen&user=username&password=password
 ```
 
-### radius-servers 
-Each RADIUS server that will be submitting accounting updates to this service need to be configured with a separate `<radius-server>` element.
+### pan-api-endpoint
+A pan-api-endpoint element should be created for each firewall in a redundant configuration. If one endpoint is down, the service will fail over to the next endpoint in the list. The firewalls must be participating in the same farm, and this cannot be used to update multiple different firewall sets.
 
-### radius-server
 |Setting|Description|
 |---|---|
-|host|The IP address or hostname of the remote RADIUS server|
-|secret|The shared secret configured on the remote RADIUS server|
+|url|The URL endpoint|
+|api-key|The API key issued from the firewall|
+
+The API key can be obtained using the following command. See the PA firewall documentation for more information 
+```
+https://firewall/api/?type=keygen&user=username&password=password
+```
+
+### username-rewrites
+This section contains one or more `<username-rewrite>` elements. Username rewrites allow you to transform the incoming username and standardize them for the firewall. Other PAN agents commonly submit the username in DOMAIN\username format, so for consistency, you can normalize incoming usernames into that format.
+
+### username-rewrite
+|Setting|Description|
+|---|---|
+|match|A regular expression pattern to match the username to|
+|replace|A regular expression replacement pattern|
+
+Any [.NET regular expression patterns](https://docs.microsoft.com/en-us/dotnet/standard/base-types/regular-expressions) are valid. You can test regular expressions using a tool such as [Regex Storm](http://regexstorm.net/tester)
+
+
+### radius-servers 
+Each RADIUS server that will be submitting accounting updates to this service need to be configured with a separate `<radius-server>` element.
 
 ### radius-client
 |Setting|Default value|Description|
