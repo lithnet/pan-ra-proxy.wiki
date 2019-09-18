@@ -26,7 +26,7 @@ In order to complete the configuration, you will need the following information
       <pan-api-endpoint url="https://test-fw/api/" api-key="LUFRPT1Oa1lhZVlvT2JTckhTY2pRcVpiOStnRkF3OEk9WlR5NENPNEE3MGVFcVRtQ1JLTldSWGtkdC9EcVhRc3VDTW41b0R3eGlHVT0" />
     </pan-api-endpoints>
 
-    <username-rewrites>
+    <username-rewrites output-format="nt4">
       <username-rewrite match="^([^\.\@\\]+)$" replace="domain\$1"/>
       <username-rewrite match="^(.+)@domain.local$" replace="domain\$1"/>
     </username-rewrites>
@@ -87,6 +87,10 @@ https://firewall/api/?type=keygen&user=username&password=password
 
 ### username-rewrites
 This section contains one or more `<username-rewrite>` elements. Username rewrites allow you to transform the incoming username and standardize them for the firewall. Other PAN agents commonly submit the username in DOMAIN\username format, so for consistency, you can normalize incoming usernames into that format.
+
+|Setting|Description|
+|---|---|
+|output-format|Forces the agent to look up the incoming username in Active Directory, and output it in the NT-format (domain\username) when set to `nt4` or the UPN (user@domain) when set to `upn`. This option allows you to provide the PAN with a consistent username format, regardless of the username forat that the user logged in with|
 
 ### username-rewrite
 |Setting|Description|
